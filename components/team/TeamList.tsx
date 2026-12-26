@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import { Mail, Phone, Linkedin, Facebook, Twitter, Send, X } from 'lucide-react';
 import { useTeamMembers } from '@/hooks/api';
 import { useContactTeamMember } from '@/hooks/api/useContact';
 import { TeamMember } from '@/lib/api';
+import { getMediaUrl } from '@/utils/helper';
 import { SupportingTeam } from './SupportingTeam';
 
 // Contact Modal Component
@@ -188,12 +188,12 @@ function TeamMemberCard({ member }: { member: TeamMember }) {
     <>
       <div className="bg-white rounded-2xl shadow-lg border border-slate-100 overflow-hidden group hover:shadow-xl transition-all duration-300">
         {/* Image */}
-        <div className="relative h-64 bg-slate-200 overflow-hidden">
+        <div className="relative h-80 bg-slate-200 overflow-hidden">
           {member.image ? (
             <img
-              src={member.image.startsWith('http') ? member.image : `${process.env.NEXT_PUBLIC_API_URL?.replace('/api', '')}${member.image}`}
+              src={getMediaUrl(member.image)}
               alt={member.name}
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-slate-700 to-slate-900">

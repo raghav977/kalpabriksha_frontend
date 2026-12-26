@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { AlertTriangle, Inbox } from 'lucide-react';
 
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg';
@@ -45,7 +46,7 @@ export function ErrorState({ message = 'Something went wrong', onRetry }: ErrorS
   return (
     <div className="bg-white border border-neutral-200 rounded-xl p-8 text-center">
       <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4">
-        <span className="text-neutral-400 text-xl">!</span>
+        <AlertTriangle className="w-5 h-5 text-neutral-400" />
       </div>
       <p className="text-neutral-600 mb-4">{message}</p>
       {onRetry && (
@@ -74,7 +75,7 @@ export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
     <div className="bg-white border border-neutral-200 rounded-xl p-12 text-center">
       <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4">
-        <span className="text-neutral-400 text-xl">○</span>
+        <Inbox className="w-5 h-5 text-neutral-400" />
       </div>
       <h3 className="text-lg font-medium text-neutral-900 mb-1">{title}</h3>
       {description && <p className="text-neutral-500 mb-4">{description}</p>}
@@ -131,7 +132,7 @@ export function ConfirmModal({
           <button
             onClick={onConfirm}
             disabled={isLoading}
-            className="flex-1 px-4 py-2.5 bg-neutral-900 text-white rounded-lg font-medium hover:bg-neutral-800 transition-colors disabled:opacity-50"
+            className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition-colors disabled:opacity-50"
           >
             {isLoading ? 'Loading...' : confirmLabel}
           </button>

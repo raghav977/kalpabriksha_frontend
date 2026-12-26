@@ -38,6 +38,7 @@ const focusAreas: FocusArea[] = [
     icon: Mountain,
     content: [
       "Engineering geological mapping",
+      "Hydrogeology and groundwater assessment",
       "Rock mass characterization (RMR, Q-system, GSI)",
       "Slope stability and landslide risk assessment",
       "Tunnel and foundation geotechnics",
@@ -67,8 +68,6 @@ const focusAreas: FocusArea[] = [
 
 export function ResearchFocusAreas() {
   const [activeTab, setActiveTab] = useState("hydropower")
-
-  const activeArea = focusAreas.find(area => area.key === activeTab) || focusAreas[0]
 
   return (
     <section className="py-20 px-6 bg-slate-900">
@@ -103,19 +102,20 @@ export function ResearchFocusAreas() {
           ))}
         </div>
 
-        {/* Content */}
-        <div className="bg-slate-800 rounded-2xl p-8 md:p-10 border border-slate-700">
+        {/* Content: hidden panels stay in the page so search engines can read them */}
+        {focusAreas.map((area) => (
+        <div key={area.key} hidden={area.key !== activeTab} className="bg-slate-800 rounded-2xl p-8 md:p-10 border border-slate-700">
           <div className="flex items-center gap-4 mb-6">
             <div className="w-14 h-14 bg-yellow-400 rounded-xl flex items-center justify-center">
-              <activeArea.icon className="w-7 h-7 text-slate-900" />
+              <area.icon className="w-7 h-7 text-slate-900" />
             </div>
             <h3 className="text-2xl font-bold text-white">
-              {activeArea.title}
+              {area.title}
             </h3>
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
-            {activeArea.content.map((item, index) => (
+            {area.content.map((item, index) => (
               <div 
                 key={index}
                 className="flex items-start gap-3 bg-slate-900/50 p-4 rounded-lg border border-slate-700"
@@ -126,6 +126,7 @@ export function ResearchFocusAreas() {
             ))}
           </div>
         </div>
+        ))}
       </div>
     </section>
   )

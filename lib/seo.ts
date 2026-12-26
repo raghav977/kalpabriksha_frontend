@@ -1,5 +1,7 @@
 import { Metadata } from 'next';
 import { siteConfig } from '@/config/siteConfig';
+import { getMediaUrl } from '@/utils/helper';
+import { pageSeo, type SeoPath } from '@/config/seo';
 
 interface SEOConfig {
   title?: string;
@@ -15,7 +17,11 @@ interface SEOConfig {
   section?: string;
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://consultkes.com';
+export const BASE_URL = siteConfig.domain;
+
+// Set NEXT_PUBLIC_GOOGLE_VERIFICATION to the code Google Search Console gives you
+const googleCode = process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION;
+const googleVerification = googleCode?.startsWith('your-') ? undefined : googleCode;
 
 /**
  * Generate metadata for pages with SEO best practices
@@ -38,14 +44,14 @@ export function generateMetadata({
     : `${siteConfig.name} | ${siteConfig.motto}`;
   
   const metaDescription = description || siteConfig.description;
-  const defaultKeywords = ['engineering consulting', 'hydropower', 'renewable energy', 'Nepal', 'KES'];
+  const defaultKeywords = ['engineering consultancy', 'hydropower', 'renewable energy', 'Nepal', 'KES'];
   const allKeywords = [...defaultKeywords, ...keywords];
   
   const ogImageUrl = ogImage || `${BASE_URL}/og-image.jpg`;
   const canonical = canonicalUrl || BASE_URL;
 
   return {
-    title: fullTitle,
+    title: { absolute: fullTitle },
     description: metaDescription,
     keywords: allKeywords.join(', '),
     authors: [{ name: author || siteConfig.name }],
@@ -76,8 +82,6 @@ export function generateMetadata({
       images: [
         {
           url: ogImageUrl,
-          width: 1200,
-          height: 630,
           alt: fullTitle,
         },
       ],
@@ -93,16 +97,56 @@ export function generateMetadata({
       title: fullTitle,
       description: metaDescription,
       images: [ogImageUrl],
-      creator: '@consultkes',
     },
     verification: {
-      google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION,
+      google: googleVerification,
     },
     other: {
       'geo.region': 'NP',
       'geo.placename': 'Kathmandu, Nepal',
     },
   };
+}
+
+/** Metadata for one of the fixed public pages listed in config/seo.ts */
+export function pageMetadata(path: SeoPath): Metadata {
+  return generateMetadata({ ...pageSeo[path], canonicalUrl: `${BASE_URL}${path === '/' ? '' : path}` });
+}
+
+/**
+ * Metadata for a page whose content comes from the API.
+ * Falls back to the plain title if the API cannot be reached.
+ */
+export async function contentMetadata<T>(
+  apiPath: string,
+  pagePath: string,
+  fallbackTitle: string,
+  read: (data: T) => { title: string; description?: string; image?: string | null }
+): Promise<Metadata> {
+  const data = await fetchPublic<T>(apiPath);
+  const canonicalUrl = `${BASE_URL}${pagePath}`;
+  if (!data) return generateMetadata({ title: fallbackTitle, canonicalUrl });
+
+  const { title, description, image } = read(data);
+  const text = description?.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  return generateMetadata({
+    title,
+    description: text && text.length > 160 ? `${text.slice(0, 157)}...` : text,
+    ogImage: getMediaUrl(image) || undefined,
+    canonicalUrl,
+  });
+}
+
+/** Reads a public API endpoint on the server. Returns null on any failure. */
+export async function fetchPublic<T>(path: string): Promise<T | null> {
+  const base = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!base) return null;
+  try {
+    const response = await fetch(`${base}${path}`, { next: { revalidate: 3600 }, signal: AbortSignal.timeout(8000) });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -113,7 +157,8 @@ export function generateOrganizationSchema() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: siteConfig.name,
-    alternateName: 'KES',
+    legalName: siteConfig.legalName,
+    alternateName: ['KES', siteConfig.legalName],
     url: BASE_URL,
     logo: `${BASE_URL}/logo.jpg`,
     description: siteConfig.description,
@@ -121,7 +166,7 @@ export function generateOrganizationSchema() {
       '@type': 'PostalAddress',
       streetAddress: siteConfig.contact.address.split(',')[0],
       addressLocality: 'Kathmandu',
-      addressCountry: 'Nepal',
+      addressCountry: 'NP',
     },
     contactPoint: {
       '@type': 'ContactPoint',
@@ -132,7 +177,18 @@ export function generateOrganizationSchema() {
     sameAs: [
       siteConfig.social.facebook,
       siteConfig.social.linkedin,
-    ].filter(Boolean),
+    ].filter((url) => url.startsWith('http')),
+    areaServed: 'Nepal',
+    knowsAbout: [
+      'Hydropower',
+      'Hydrology',
+      'Geology',
+      'Hydrogeology',
+      'Water resources',
+      'Climate change',
+      'Sustainability',
+      'Renewable energy',
+    ],
   };
 }
 

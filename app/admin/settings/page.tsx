@@ -163,7 +163,7 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* Settings List */}
-      <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
+      <div className="bg-white rounded-xl border border-neutral-200 shadow-xs overflow-x-auto">
         {filteredConfigs.length === 0 ? (
           <div className="p-8 text-center text-neutral-500">
             No settings in this category yet.
@@ -202,7 +202,7 @@ export default function AdminSettingsPage() {
                           <select
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
-                            className="px-3 py-1.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            className="px-3 py-1.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900"
                           >
                             <option value="true">Yes</option>
                             <option value="false">No</option>
@@ -211,7 +211,7 @@ export default function AdminSettingsPage() {
                           <textarea
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
-                            className="w-full px-3 py-1.5 border border-neutral-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            className="w-full px-3 py-1.5 border border-neutral-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-neutral-900"
                             rows={3}
                           />
                         ) : (
@@ -219,7 +219,7 @@ export default function AdminSettingsPage() {
                             type={config.type === 'number' ? 'number' : 'text'}
                             value={editValue}
                             onChange={(e) => setEditValue(e.target.value)}
-                            className="w-full px-3 py-1.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                            className="w-full px-3 py-1.5 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900"
                           />
                         )}
                         <button
@@ -303,7 +303,7 @@ export default function AdminSettingsPage() {
                   value={newConfig.key}
                   onChange={(e) => setNewConfig({ ...newConfig, key: e.target.value })}
                   placeholder="e.g., site_name"
-                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900"
                 />
               </div>
               <div>
@@ -314,13 +314,13 @@ export default function AdminSettingsPage() {
                     onChange={(e) => setNewConfig({ ...newConfig, value: e.target.value })}
                     placeholder='{"key": "value"}'
                     rows={4}
-                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg font-mono text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900"
                   />
                 ) : newConfig.type === 'boolean' ? (
                   <select
                     value={newConfig.value}
                     onChange={(e) => setNewConfig({ ...newConfig, value: e.target.value })}
-                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900"
                   >
                     <option value="">Select...</option>
                     <option value="true">Yes</option>
@@ -331,7 +331,7 @@ export default function AdminSettingsPage() {
                     type={newConfig.type === 'number' ? 'number' : 'text'}
                     value={newConfig.value}
                     onChange={(e) => setNewConfig({ ...newConfig, value: e.target.value })}
-                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900"
                   />
                 )}
               </div>
@@ -341,7 +341,7 @@ export default function AdminSettingsPage() {
                   <select
                     value={newConfig.type}
                     onChange={(e) => setNewConfig({ ...newConfig, type: e.target.value as any })}
-                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900"
                   >
                     {typeOptions.map((opt) => (
                       <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -353,7 +353,7 @@ export default function AdminSettingsPage() {
                   <select
                     value={newConfig.category}
                     onChange={(e) => setNewConfig({ ...newConfig, category: e.target.value })}
-                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900"
                   >
                     {categories.map((cat) => (
                       <option key={cat.id} value={cat.id}>{cat.label}</option>
@@ -368,7 +368,7 @@ export default function AdminSettingsPage() {
                   value={newConfig.description}
                   onChange={(e) => setNewConfig({ ...newConfig, description: e.target.value })}
                   placeholder="Brief description of this setting"
-                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900"
                 />
               </div>
             </div>

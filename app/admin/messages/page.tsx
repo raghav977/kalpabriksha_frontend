@@ -94,7 +94,7 @@ export default function AdminMessagesPage() {
             setSelectedStatus(e.target.value);
             setPage(1);
           }}
-          className="px-4 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="px-4 py-2 bg-white border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900"
         >
           <option value="">All Status</option>
           <option value="new">New</option>
@@ -109,7 +109,7 @@ export default function AdminMessagesPage() {
             setSelectedType(e.target.value);
             setPage(1);
           }}
-          className="px-4 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="px-4 py-2 bg-white border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900"
         >
           <option value="">All Types</option>
           <option value="partner">Partner Inquiry</option>
@@ -127,7 +127,7 @@ export default function AdminMessagesPage() {
           description="Contact form submissions will appear here"
         />
       ) : (
-        <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-neutral-200 shadow-xs overflow-x-auto">
           <table className="w-full">
             <thead className="bg-neutral-50 border-b border-neutral-200">
               <tr>

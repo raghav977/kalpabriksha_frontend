@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { CalendarDays } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
 import { useEventsList } from '@/hooks/api/useEvents';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -8,6 +9,7 @@ import { eventsApi } from '@/lib/api';
 import {
   PageHeader,
   DataTable,
+  StatusBadge,
   ErrorState,
 } from '@/components/admin';
 import type { Event } from '@/types/event';
@@ -63,12 +65,12 @@ export default function AdminEventsPage() {
               <img
                 src={`${process.env.NEXT_PUBLIC_IMAGE_URL}${getImageUrl(event.images[0])}`}
                 alt={event.title}
-                className="object-cover"
+                className="w-full h-full object-cover"
               />
             </div>
           ) : (
             <div className="w-10 h-10 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
-              <span className="text-neutral-400 text-sm">📅</span>
+              <CalendarDays className="w-4 h-4 text-neutral-400" />
             </div>
           )}
           <div>
@@ -104,15 +106,7 @@ export default function AdminEventsPage() {
       key: 'isActive',
       header: 'Status',
       render: (event: Event) => (
-        <span
-          className={`px-2 py-1 text-xs font-medium rounded-full ${
-            event.isActive
-              ? 'bg-green-100 text-green-700'
-              : 'bg-neutral-100 text-neutral-700'
-          }`}
-        >
-          {event.isActive ? 'Active' : 'Inactive'}
-        </span>
+        <StatusBadge status={event.isActive ? 'Active' : 'Inactive'} variant={event.isActive ? 'success' : 'default'} />
       ),
     },
   ], []);
@@ -155,7 +149,7 @@ export default function AdminEventsPage() {
         }
       />
 
-      <div className="mb-4 flex gap-3 items-center">
+      <div className="mb-4 flex flex-wrap gap-3 items-center">
         <input
           value={search}
           onChange={(e) => {
@@ -163,7 +157,7 @@ export default function AdminEventsPage() {
             setPage(1);
           }}
           placeholder="Search events..."
-          className="border rounded px-3 py-2 text-sm w-64"
+          className="bg-white border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 w-64"
         />
         <label className="flex items-center gap-2 text-sm">
           <input

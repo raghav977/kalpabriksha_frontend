@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
     PageHeader,
     PageLoading,
-    FormCard,
+    StatusBadge,
     DataTable,
     ErrorState,
 } from '@/components/admin';
@@ -34,7 +34,6 @@ export default function CareersAdminPage() {
         search: debouncedSearch || undefined,
         active: activeOnly,
     });
-    console.log("This is data",data)
 
     const deleteMutation = useDeleteCareer();
 
@@ -51,7 +50,7 @@ export default function CareersAdminPage() {
     const columns = useMemo(() => [
         {
             key: 'positionId',
-            header: 'Position ID',
+            header: 'Position',
             render: (c: CareerItem) => <span className="font-medium">{positionsMap?.[c.positionId] ?? c.positionId ?? '-'}</span>,
         },
         {
@@ -73,18 +72,14 @@ export default function CareersAdminPage() {
             key: 'isRemote',
             header: 'Remote',
             render: (c: CareerItem) => (
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${c.isRemote ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
-                    {c.isRemote ? 'Yes' : 'No'}
-                </span>
+                <span className="text-sm text-neutral-600">{c.isRemote ? 'Yes' : 'No'}</span>
             ),
         },
         {
             key: 'isActive',
-            header: 'Active',
+            header: 'Status',
             render: (c: CareerItem) => (
-                <span className={`px-2 py-1 rounded-full text-xs font-medium ${c.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
-                    {c.isActive ? 'Active' : 'Inactive'}
-                </span>
+                <StatusBadge status={c.isActive ? 'Active' : 'Inactive'} variant={c.isActive ? 'success' : 'default'} />
             ),
         },
     ], [positionsMap]);
@@ -103,7 +98,6 @@ export default function CareersAdminPage() {
 
     const payload = data as any;
     const items: CareerItem[] = payload?.careers ?? payload?.submissions ?? [];
-    console.log("This is items",items)
     const pagination = payload?.pagination ?? { total: 0, page: 1, limit, pages: 1 };
 
     return (
@@ -118,13 +112,13 @@ export default function CareersAdminPage() {
                 }
             />
 
-            <FormCard>
-                <div className="mb-4 flex gap-3 items-center">
+            <>
+                <div className="mb-4 flex flex-wrap gap-3 items-center">
                     <input
                         value={search}
                         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
                         placeholder="Search careers..."
-                        className="border rounded px-3 py-2 text-sm w-64"
+                        className="bg-white border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 w-64"
                     />
                     <label className="flex items-center gap-2 text-sm">
                         <input type="checkbox" checked={activeOnly} onChange={(e) => { setActiveOnly(e.target.checked); setPage(1); }} />
@@ -153,7 +147,7 @@ export default function CareersAdminPage() {
                         },
                     }}
                 />
-            </FormCard>
+            </>
         </div>
     );
 }

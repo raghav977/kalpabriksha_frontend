@@ -1,9 +1,10 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import Link from 'next/link';
 import Pagination from './Pagination';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Inbox, Pencil, Trash2 } from 'lucide-react';
+import { ConfirmModal } from './UIComponents';
 
 interface Column<T> {
   key: string;
@@ -48,6 +49,8 @@ export function DataTable<T extends { id: number }>({
   isDeleting,
   pagination,
 }: DataTableProps<T>) {
+  const [confirmId, setConfirmId] = useState<number | null>(null);
+
   if (isLoading) {
     return (
       <div className="bg-white rounded-xl border border-neutral-200 p-8">
@@ -70,7 +73,7 @@ export function DataTable<T extends { id: number }>({
     return (
       <div className="bg-white rounded-xl border border-neutral-200 p-12 text-center">
         <div className="w-12 h-12 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4">
-          <span className="text-neutral-400 text-xl">○</span>
+          <Inbox className="w-5 h-5 text-neutral-400" />
         </div>
         <p className="text-neutral-500 mb-3">{emptyMessage}</p>
         {emptyAction && (
@@ -83,20 +86,21 @@ export function DataTable<T extends { id: number }>({
   }
 
   return (
-    <div className="bg-white rounded-xl border border-neutral-200 overscroll-auto">
+    <div className="bg-white rounded-xl border border-neutral-200 shadow-xs overflow-hidden">
+      <div className="overflow-x-auto">
       <table className="w-full">
         <thead>
-          <tr className="border-b border-neutral-200">
+          <tr className="border-b border-neutral-200 bg-neutral-50">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={`text-left px-6 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider ${col.className || ''}`}
+                className={`text-left px-6 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider ${col.className || ''}`}
               >
                 {col.header}
               </th>
             ))}
             {(viewHref || editHref || onDelete || viewResponseHref) && (
-              <th className="text-right px-6 py-3 text-xs font-medium text-neutral-500 uppercase tracking-wider">
+              <th className="text-right px-6 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                 Actions
               </th>
             )}
@@ -133,9 +137,11 @@ export function DataTable<T extends { id: number }>({
                     {editHref && (
                       <Link
                         href={editHref(item)}
-                        className="px-3 py-1.5 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-md transition-colors"
+                        className="p-2 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
+                        title="Edit"
+                        aria-label="Edit"
                       >
-                        Edit
+                        <Pencil className="w-4 h-4" />
                       </Link>
                     )}
                     {onMarkAsRead && (
@@ -149,15 +155,13 @@ export function DataTable<T extends { id: number }>({
                     )}
                     {onDelete && (
                       <button
-                        onClick={() => {
-                          if (confirm('Are you sure you want to delete this item?')) {
-                            onDelete(item.id);
-                          }
-                        }}
+                        onClick={() => setConfirmId(item.id)}
                         disabled={isDeleting}
-                        className="px-3 py-1.5 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-md transition-colors disabled:opacity-50"
+                        className="p-2 text-neutral-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50"
+                        title="Delete"
+                        aria-label="Delete"
                       >
-                        Delete
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                   </div>
@@ -167,8 +171,9 @@ export function DataTable<T extends { id: number }>({
           ))}
         </tbody>
       </table>
-      {pagination && (
-        <div className="p-4">
+      </div>
+      {pagination && pagination.pages > 1 && (
+        <div className="p-4 border-t border-neutral-200">
           <Pagination
             page={pagination.page}
             pages={pagination.pages}
@@ -179,6 +184,18 @@ export function DataTable<T extends { id: number }>({
           />
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={confirmId !== null}
+        title="Delete this item?"
+        message="It will be removed from the website. This cannot be undone."
+        confirmLabel="Delete"
+        onConfirm={() => {
+          if (confirmId !== null) onDelete?.(confirmId);
+          setConfirmId(null);
+        }}
+        onCancel={() => setConfirmId(null)}
+      />
     </div>
   );
 }
@@ -190,15 +207,15 @@ interface StatusBadgeProps {
 }
 
 const variantStyles = {
-  success: 'bg-neutral-900 text-white',
-  warning: 'bg-neutral-200 text-neutral-700',
-  info: 'bg-neutral-100 text-neutral-600',
-  default: 'bg-neutral-100 text-neutral-500',
+  success: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+  warning: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+  info: 'bg-blue-50 text-blue-700 ring-blue-600/20',
+  default: 'bg-neutral-100 text-neutral-600 ring-neutral-500/20',
 };
 
 export function StatusBadge({ status, variant = 'default' }: StatusBadgeProps) {
   return (
-    <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${variantStyles[variant]}`}>
+    <span className={`inline-flex items-center text-xs px-2.5 py-1 rounded-full font-medium capitalize ring-1 ring-inset ${variantStyles[variant]}`}>
       {status}
     </span>
   );
@@ -210,11 +227,14 @@ export function getStatusVariant(status: string): StatusBadgeProps['variant'] {
     case 'active':
     case 'completed':
     case 'published':
+    case 'replied':
       return 'success';
     case 'draft':
     case 'pending':
+    case 'upcoming':
       return 'warning';
     case 'ongoing':
+    case 'new':
       return 'info';
     default:
       return 'default';

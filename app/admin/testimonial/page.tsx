@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   PageHeader,
   PageLoading,
-  FormCard,
+  StatusBadge,
   DataTable,
 } from '@/components/admin';
 import { useTestimonials } from '@/hooks/api/useTestimonial';
@@ -83,17 +83,9 @@ export default function TestimonialAdminPage() {
       },
       {
         key: 'isActive',
-        header: 'Active',
+        header: 'Status',
         render: (t: Testimonial) => (
-          <span
-            className={`px-2 py-1 rounded-full text-xs font-medium ${
-              t.isActive
-                ? 'bg-green-100 text-green-700'
-                : 'bg-gray-100 text-gray-600'
-            }`}
-          >
-            {t.isActive ? 'Active' : 'Inactive'}
-          </span>
+          <StatusBadge status={t.isActive ? 'Active' : 'Inactive'} variant={t.isActive ? 'success' : 'default'} />
         ),
       },
     ],
@@ -108,19 +100,18 @@ export default function TestimonialAdminPage() {
   return (
     <div>
       <PageHeader
-        title="Testimonial"
-        description="Manage your testimonial"
+        title="Testimonials"
+        description="Manage client testimonials"
         action={
           <Link
             href="/admin/testimonial/new"
             className="bg-neutral-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-neutral-800 transition-colors"
           >
-            + New testimonial
+            + New Testimonial
           </Link>
         }
       />
 
-      <FormCard>
         <DataTable
           data={testimonials}
           columns={columns}
@@ -145,7 +136,6 @@ export default function TestimonialAdminPage() {
             },
           }}
         />
-      </FormCard>
     </div>
   );
 }

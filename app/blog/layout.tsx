@@ -1,12 +1,6 @@
-import { Metadata } from 'next';
-import { generateMetadata as generateSEOMetadata, generateBreadcrumbSchema } from '@/lib/seo';
+import { generateBreadcrumbSchema, pageMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = generateSEOMetadata({
-  title: 'Blog',
-  description: 'Read the latest insights, news, and articles about hydropower, renewable energy, and engineering solutions from KES experts.',
-  keywords: ['blog', 'hydropower news', 'renewable energy articles', 'engineering insights', 'Nepal energy'],
-  canonicalUrl: 'https://consultkes.com/blog',
-});
+export const metadata = pageMetadata('/blog');
 
 export default function BlogLayout({
   children,

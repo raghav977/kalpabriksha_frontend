@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { FolderKanban, Star } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
 
 import { useProjects } from '@/hooks/api';
@@ -61,12 +62,12 @@ export default function AdminProjectsPage() {
               <img
                 src={`${process.env.NEXT_PUBLIC_IMAGE_URL}${project.featuredImage}`}
                 alt={project.name}
-                className="object-cover"
+                className="w-full h-full object-cover"
               />
             </div>
           ) : (
             <div className="w-10 h-10 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
-              <span className="text-neutral-400 text-sm">◉</span>
+              <FolderKanban className="w-4 h-4 text-neutral-400" />
             </div>
           )}
           <div>
@@ -92,11 +93,7 @@ export default function AdminProjectsPage() {
       key: 'isFeatured',
       header: 'Featured',
       render: (project: Project) => (
-        project.isFeatured ? (
-          <span className="w-5 h-5 bg-neutral-900 rounded-full flex items-center justify-center text-white text-xs">✓</span>
-        ) : (
-          <span className="w-5 h-5 border border-neutral-200 rounded-full" />
-        )
+        <Star className={`w-4 h-4 ${project.isFeatured ? 'fill-yellow-400 text-yellow-400' : 'text-neutral-300'}`} aria-label={project.isFeatured ? 'Featured' : 'Not featured'} />
       ),
     },
   ], []);
@@ -130,14 +127,14 @@ export default function AdminProjectsPage() {
         }
       />
 
-      <div className="mb-4 flex gap-3 items-center">
+      <div className="mb-4 flex flex-wrap gap-3 items-center">
         <input
           value={search}
           onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           placeholder="Search projects..."
-          className="border rounded px-3 py-2 text-sm w-64"
+          className="bg-white border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900 w-64"
         />
-        <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className="border rounded px-3 py-2 text-sm">
+        <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className="bg-white border border-neutral-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900">
           <option value="">All status</option>
           <option value="ongoing">Ongoing</option>
           <option value="completed">Completed</option>

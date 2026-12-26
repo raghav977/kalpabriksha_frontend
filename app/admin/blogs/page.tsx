@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Newspaper, Star } from 'lucide-react';
 
 import { useBlogs } from '@/hooks/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -24,7 +25,6 @@ export default function AdminBlogsPage() {
   });
 
   const blogs = data?.blogs || [];
-  console.log("this is blogs",blogs);
 
   const columns = [
     {
@@ -38,12 +38,12 @@ export default function AdminBlogsPage() {
                 src={`${process.env.NEXT_PUBLIC_IMAGE_URL}${blog.featuredImage}`}
                 alt={blog.title}
 
-                className="object-cover"
+                className="w-full h-full object-cover"
               />
             </div>
           ) : (
             <div className="w-14 h-10 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
-              <span className="text-neutral-400 text-sm">◇</span>
+              <Newspaper className="w-4 h-4 text-neutral-400" />
             </div>
           )}
           <div className="min-w-0">
@@ -81,11 +81,7 @@ export default function AdminBlogsPage() {
       key: 'isFeatured',
       header: 'Featured',
       render: (blog: Blog) => (
-        blog.isFeatured ? (
-          <span className="w-5 h-5 bg-neutral-900 rounded-full flex items-center justify-center text-white text-xs">Yes</span>
-        ) : (
-          <span className="w-5 h-5 border border-neutral-200 rounded-full">No</span>
-        )
+        <Star className={`w-4 h-4 ${blog.isFeatured ? 'fill-yellow-400 text-yellow-400' : 'text-neutral-300'}`} aria-label={blog.isFeatured ? 'Featured' : 'Not featured'} />
       ),
     },
   ];

@@ -104,7 +104,7 @@ export function ImageUpload({
           <img
             src={`${process.env.NEXT_PUBLIC_IMAGE_URL}${value}`}
             alt="Uploaded image"
-            className="object-cover"
+            className="w-full h-full object-cover"
           />
 
           <div className="absolute inset-0 bg-black/0 hover:bg-black/40 transition-colors flex items-center justify-center opacity-0 hover:opacity-100">

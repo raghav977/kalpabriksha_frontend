@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import {
@@ -9,6 +10,8 @@ import {
   ResearchProposal,
   ResearchConferenceSupport,
 } from "@/components/research"
+
+export const metadata = pageMetadata('/research');
 
 export default function ResearchPage() {
   return (

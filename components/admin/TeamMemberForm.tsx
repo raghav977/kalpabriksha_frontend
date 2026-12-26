@@ -49,7 +49,6 @@ export function TeamMemberForm({ member }: { member?: TeamMember }) {
   });
 
   const isCore = formData.memberType === 'core';
-  const hasDescription = isCore || formData.memberType === 'assistant';
 
   const update = (changes: Partial<typeof formData>) => setFormData((prev) => ({ ...prev, ...changes }));
 
@@ -69,14 +68,13 @@ export function TeamMemberForm({ member }: { member?: TeamMember }) {
       ...(isCore
         ? { duration: '' }
         : { position: '', department: '', email: '', phone: '', linkedin: '', facebook: '', twitter: '' }),
-      ...(!hasDescription && { bio: '' }),
     });
   };
 
   return (
     <FormCard error={saveMutation.isError ? 'Failed to save. Please try again.' : undefined}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex gap-6">
+        <div className="flex flex-col sm:flex-row gap-6">
           <div className="w-40 shrink-0">
             <ImageUpload
               label="Photo"
@@ -101,7 +99,7 @@ export function TeamMemberForm({ member }: { member?: TeamMember }) {
               required
             />
             {isCore ? (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid sm:grid-cols-2 gap-4">
                 <Input
                   label="Position"
                   value={formData.position}
@@ -129,7 +127,7 @@ export function TeamMemberForm({ member }: { member?: TeamMember }) {
         </div>
 
         {isCore && (
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-4">
             <Input
               label="Email"
               type="email"
@@ -146,19 +144,17 @@ export function TeamMemberForm({ member }: { member?: TeamMember }) {
           </div>
         )}
 
-        {hasDescription && (
-          <Textarea
-            label={isCore ? 'Bio' : 'Description (optional)'}
-            value={formData.bio}
-            onChange={(e) => update({ bio: e.target.value })}
-            rows={3}
-          />
-        )}
+        <Textarea
+          label={isCore ? 'Bio' : 'Description (optional)'}
+          value={formData.bio}
+          onChange={(e) => update({ bio: e.target.value })}
+          rows={3}
+        />
 
         {isCore && (
           <div className="border-t border-neutral-200 pt-4">
             <p className="text-sm font-medium text-neutral-700 mb-3">Social Links</p>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid sm:grid-cols-3 gap-4">
               <Input
                 label="LinkedIn"
                 value={formData.linkedin}

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import {
@@ -7,6 +8,8 @@ import {
   CareersInternships,
   CareersCTA
 } from "@/components/careers"
+
+export const metadata = pageMetadata('/careers');
 
 export default function CareersPage() {
   return (

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
 import { siteConfig } from "@/config/siteConfig"
@@ -17,6 +18,8 @@ const valueIcons: Record<string, React.ComponentType<{ className?: string }>> = 
   Lightbulb,
   Globe,
 }
+
+export const metadata = pageMetadata('/about');
 
 export default function AboutPage() {
   return (

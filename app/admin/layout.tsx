@@ -3,25 +3,66 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
+import { useQuery } from '@tanstack/react-query';
+import {
+  Award,
+  Briefcase,
+  CalendarDays,
+  ExternalLink,
+  FlaskConical,
+  FolderKanban,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Mail,
+  Menu,
+  Newspaper,
+  Quote,
+  Settings,
+  Users,
+  Wrench,
+} from 'lucide-react';
 
 import { useAuth } from '@/hooks/api';
+import { contactApi } from '@/lib/api';
 
-// Sidebar navigation items
-const navItems = [
-  { href: '/admin', label: 'Dashboard', icon: '◈' },
-  { href: '/admin/homepage', label: 'Homepage', icon: '⌂' },
-  { href: '/admin/services', label: 'Services', icon: '◎' },
-  { href: '/admin/projects', label: 'Projects', icon: '◉' },
-  { href: '/admin/blogs', label: 'Blog Posts', icon: '◇' },
-  { href: '/admin/team', label: 'Team', icon: '◆' },
-  { href: '/admin/messages', label: 'Messages', icon: '✉' },
-  {href:'/admin/testimonial',label:"Testimonial",icon:'T'},
-  {href:"/admin/events",label:"Events",icon:'E'},
-  { href: '/admin/research', label: 'Research', icon: 'R' },
-  { href: '/admin/credentials', label: 'Credentials', icon: '✓' },
-  {href:'/admin/careers',label:"Careers",icon:'C'},
-  { href: '/admin/settings', label: 'Settings', icon: '⚙' },
+const navGroups = [
+  {
+    title: 'Overview',
+    items: [
+      { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+      { href: '/admin/messages', label: 'Messages', icon: Mail },
+    ],
+  },
+  {
+    title: 'Website content',
+    items: [
+      { href: '/admin/homepage', label: 'Homepage', icon: Home },
+      { href: '/admin/services', label: 'Services', icon: Wrench },
+      { href: '/admin/projects', label: 'Projects', icon: FolderKanban },
+      { href: '/admin/research', label: 'Research', icon: FlaskConical },
+      { href: '/admin/blogs', label: 'Blog Posts', icon: Newspaper },
+      { href: '/admin/events', label: 'Events', icon: CalendarDays },
+      { href: '/admin/testimonial', label: 'Testimonials', icon: Quote },
+      { href: '/admin/credentials', label: 'Credentials', icon: Award },
+    ],
+  },
+  {
+    title: 'People',
+    items: [
+      { href: '/admin/team', label: 'Team', icon: Users },
+      { href: '/admin/careers', label: 'Careers', icon: Briefcase },
+    ],
+  },
+  {
+    title: 'System',
+    items: [{ href: '/admin/settings', label: 'Settings', icon: Settings }],
+  },
 ];
+
+const isActivePath = (pathname: string, href: string) =>
+  pathname === href || (href !== '/admin' && pathname.startsWith(`${href}/`));
 
 export default function AdminLayout({
   children,
@@ -42,17 +83,23 @@ export default function AdminLayout({
     }
   }, [isAuthenticated, isLoading, isLoginPage, router]);
 
+  const { data: newMessages = 0 } = useQuery({
+    queryKey: ['contact', 'new-count'],
+    queryFn: async () => (await contactApi.getAll({ status: 'new', limit: 1 })).pagination.total,
+    enabled: isAuthenticated && !isLoginPage,
+  });
+
   // Login page - render without layout
   if (isLoginPage) {
-    return <>{children}</>;
+    return <div className="admin-theme">{children}</div>;
   }
 
   // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="admin-theme min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <div className="w-8 h-8 border-2 border-neutral-900 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-neutral-500 text-sm">Loading...</p>
         </div>
       </div>
@@ -69,110 +116,107 @@ export default function AdminLayout({
     router.push('/admin/login');
   };
 
+  const currentPage = navGroups
+    .flatMap((group) => group.items)
+    .find((item) => isActivePath(pathname, item.href));
+
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="admin-theme min-h-screen bg-neutral-50 text-neutral-900">
       {/* Mobile sidebar overlay */}
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-neutral-200 z-50 flex flex-col transform transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed top-0 left-0 h-full w-64 bg-neutral-900 z-50 flex flex-col transform transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Logo */}
-        <div className="h-16 shrink-0 flex items-center px-6 border-b border-neutral-200">
-          <Link href="/admin" className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">K</span>
-            </div>
-            <span className="font-semibold text-neutral-900">Admin</span>
-          </Link>
-        </div>
+        <Link href="/admin" className="shrink-0 m-4 mb-2 rounded-lg bg-white p-2 flex justify-center">
+          <Image src="/remove-bg-logo.png" alt="Kalpabrikshya Engineering Solutions" width={814} height={306} className="h-14 w-auto" priority />
+        </Link>
 
-        {/* Navigation */}
-        <nav className="flex-1 min-h-0 overflow-y-auto p-4 space-y-1">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href || 
-              (item.href !== '/admin' && pathname.startsWith(item.href));
-            
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-black text-white'
-                    : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'
-                }`}
-              >
-                <span className="text-lg">{item.icon}</span>
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-5 [scrollbar-width:thin] [scrollbar-color:var(--color-neutral-700)_transparent]">
+          {navGroups.map((group) => (
+            <div key={group.title}>
+              <p className="px-3 mb-1.5 text-xs font-medium text-neutral-400">{group.title}</p>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const isActive = isActivePath(pathname, item.href);
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setSidebarOpen(false)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-yellow-400 text-neutral-900'
+                          : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
+                      }`}
+                    >
+                      <Icon className="w-4.5 h-4.5 shrink-0" />
+                      <span className="flex-1">{item.label}</span>
+                      {item.href === '/admin/messages' && newMessages > 0 && (
+                        <span
+                          className={`min-w-5 px-1.5 py-0.5 rounded-full text-center text-xs font-semibold ${
+                            isActive ? 'bg-neutral-900 text-white' : 'bg-yellow-400 text-neutral-900'
+                          }`}
+                        >
+                          {newMessages}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        {/* Bottom section */}
-        <div className="shrink-0 p-4 border-t border-neutral-200">
-          <div className="flex items-center gap-3 mb-3 px-2">
-            <div className="w-8 h-8 bg-neutral-200 rounded-full flex items-center justify-center">
-              <span className="text-neutral-600 text-sm font-medium">
-                {user?.name?.charAt(0)?.toUpperCase() || 'A'}
-              </span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-neutral-900 truncate">{user?.name || 'Admin'}</p>
-              <p className="text-xs text-neutral-500 truncate">{user?.email}</p>
-            </div>
+        <div className="shrink-0 p-3 border-t border-neutral-800 flex items-center gap-3">
+          <div className="w-9 h-9 shrink-0 bg-neutral-700 rounded-full flex items-center justify-center text-white text-sm font-medium">
+            {user?.name?.charAt(0)?.toUpperCase() || 'A'}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-white truncate">{user?.name || 'Admin'}</p>
+            <p className="text-xs text-neutral-400 truncate">{user?.email}</p>
           </div>
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-4 py-2 text-sm text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
+            title="Sign out"
+            aria-label="Sign out"
+            className="p-2 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded-lg transition-colors"
           >
-            <span>↪</span>
-            Sign out
+            <LogOut className="w-4 h-4" />
           </button>
         </div>
       </aside>
 
       {/* Main content */}
       <div className="lg:pl-64">
-        {/* Top header */}
-        <header className="h-16 bg-white border-b border-neutral-200 flex items-center px-4 lg:px-8 sticky top-0 z-30">
+        <header className="h-16 bg-white border-b border-neutral-200 flex items-center gap-3 px-4 lg:px-8 sticky top-0 z-30">
           <button
             onClick={() => setSidebarOpen(true)}
+            aria-label="Open menu"
             className="lg:hidden p-2 -ml-2 text-neutral-600 hover:text-neutral-900"
           >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <Menu className="w-6 h-6" />
           </button>
-          
-          <div className="flex-1" />
-          
+          <p className="flex-1 text-sm font-medium text-neutral-600">{currentPage?.label}</p>
           <Link
             href="/"
             target="_blank"
-            className="text-sm text-neutral-500 hover:text-neutral-900 flex items-center gap-1"
+            className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-neutral-700 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors"
           >
             View site
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
+            <ExternalLink className="w-4 h-4" />
           </Link>
         </header>
 
-        {/* Page content */}
-        <main className="p-4 lg:p-8">
-          {children}
-        </main>
+        <main className="p-4 lg:p-8 max-w-7xl mx-auto">{children}</main>
       </div>
     </div>
   );

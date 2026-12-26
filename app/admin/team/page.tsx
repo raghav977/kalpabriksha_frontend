@@ -6,7 +6,6 @@ import { useTeamMembers } from '@/hooks/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { teamApi, TeamMember } from '@/lib/api';
 import { memberTypeLabels } from '@/components/admin/TeamMemberForm';
-import { useState } from 'react';
 import {
   PageHeader,
   DataTable,
@@ -14,19 +13,16 @@ import {
   PageLoading,
   ErrorState,
   EmptyState,
-  ConfirmModal,
 } from '@/components/admin';
 
 export default function TeamPage() {
   const { data: members, isLoading, error } = useTeamMembers();
   const queryClient = useQueryClient();
-  const [deleteId, setDeleteId] = useState<number | null>(null);
 
   const deleteMutation = useMutation({
     mutationFn: (id: number) => teamApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['team'] });
-      setDeleteId(null);
     },
   });
 
@@ -117,7 +113,8 @@ export default function TeamPage() {
           data={members}
           columns={columns}
           editHref={(member) => `/admin/team/${member.id}`}
-          onDelete={(id) => setDeleteId(id)}
+          onDelete={(id) => deleteMutation.mutate(id)}
+          isDeleting={deleteMutation.isPending}
         />
       ) : (
         <EmptyState
@@ -126,16 +123,6 @@ export default function TeamPage() {
           action={{ href: '/admin/team/new', label: '+ Add Member' }}
         />
       )}
-
-      <ConfirmModal
-        isOpen={deleteId !== null}
-        title="Delete Team Member"
-        message="Are you sure you want to delete this team member? This action cannot be undone."
-        confirmLabel="Delete"
-        isLoading={deleteMutation.isPending}
-        onConfirm={() => deleteId && deleteMutation.mutate(deleteId)}
-        onCancel={() => setDeleteId(null)}
-      />
     </div>
   );
 }

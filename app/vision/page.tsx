@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import { 
   VisionHero, 
   VisionMission, 
@@ -11,6 +12,8 @@ import {
 } from "@/components/vision"
 import { Header } from "@/components/layout/Header"
 import { Footer } from "@/components/layout/Footer"
+
+export const metadata = pageMetadata('/vision');
 
 export default function VisionPage() {
   return (

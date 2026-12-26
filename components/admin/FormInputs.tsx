@@ -12,15 +12,15 @@ export function Input({ label, error, className = '', ...props }: InputProps) {
   return (
     <div>
       <label className="block text-sm font-medium text-neutral-700 mb-2">
-        {label} {props.required && <span className="text-neutral-400">*</span>}
+        {label} {props.required && <span className="text-red-500">*</span>}
       </label>
       <input
         {...props}
-        className={`w-full px-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-neutral-900 placeholder:text-neutral-400 ${
-          error ? 'border-neutral-900' : ''
+        className={`w-full px-3.5 py-2.5 text-sm bg-white border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-neutral-900 placeholder:text-neutral-400 ${
+          error ? 'border-red-500' : ''
         } ${className}`}
       />
-      {error && <p className="text-neutral-600 text-xs mt-1">{error}</p>}
+      {error && <p className="text-red-600 text-xs mt-1">{error}</p>}
     </div>
   );
 }
@@ -35,15 +35,15 @@ export function Textarea({ label, error, className = '', ...props }: TextareaPro
   return (
     <div>
       <label className="block text-sm font-medium text-neutral-700 mb-2">
-        {label} {props.required && <span className="text-neutral-400">*</span>}
+        {label} {props.required && <span className="text-red-500">*</span>}
       </label>
       <textarea
         {...props}
-        className={`w-full px-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-neutral-900 placeholder:text-neutral-400 resize-none ${
-          error ? 'border-neutral-900' : ''
+        className={`w-full px-3.5 py-2.5 text-sm bg-white border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-neutral-900 placeholder:text-neutral-400 resize-none ${
+          error ? 'border-red-500' : ''
         } ${className}`}
       />
-      {error && <p className="text-neutral-600 text-xs mt-1">{error}</p>}
+      {error && <p className="text-red-600 text-xs mt-1">{error}</p>}
     </div>
   );
 }
@@ -59,12 +59,12 @@ export function Select({ label, error, options, className = '', ...props }: Sele
   return (
     <div>
       <label className="block text-sm font-medium text-neutral-700 mb-2">
-        {label} {props.required && <span className="text-neutral-400">*</span>}
+        {label} {props.required && <span className="text-red-500">*</span>}
       </label>
       <select
         {...props}
-        className={`w-full px-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-neutral-900 ${
-          error ? 'border-neutral-900' : ''
+        className={`w-full px-3.5 py-2.5 text-sm bg-white border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-neutral-900 ${
+          error ? 'border-red-500' : ''
         } ${className}`}
       >
         {options.map((opt) => (
@@ -73,7 +73,7 @@ export function Select({ label, error, options, className = '', ...props }: Sele
           </option>
         ))}
       </select>
-      {error && <p className="text-neutral-600 text-xs mt-1">{error}</p>}
+      {error && <p className="text-red-600 text-xs mt-1">{error}</p>}
     </div>
   );
 }
@@ -140,7 +140,7 @@ export function ListInput({
               type="text"
               value={item}
               onChange={(e) => onChange(index, e.target.value)}
-              className="flex-1 px-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-neutral-900 placeholder:text-neutral-400"
+              className="flex-1 px-3.5 py-2.5 text-sm bg-white border border-neutral-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent text-neutral-900 placeholder:text-neutral-400"
               placeholder={placeholder}
             />
             <button
@@ -177,7 +177,7 @@ export function FormActions({ submitLabel = 'Save', isSubmitting = false, onCanc
       <button
         type="submit"
         disabled={isSubmitting}
-        className="bg-neutral-900 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-neutral-800 transition-colors disabled:opacity-50"
+        className="bg-neutral-900 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-neutral-800 transition-colors disabled:opacity-50"
       >
         {isSubmitting ? (
           <span className="flex items-center gap-2">
@@ -195,7 +195,7 @@ export function FormActions({ submitLabel = 'Save', isSubmitting = false, onCanc
         <button
           type="button"
           onClick={onCancel}
-          className="px-6 py-2.5 text-neutral-600 hover:text-neutral-900 font-medium transition-colors"
+          className="px-5 py-2.5 text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg font-medium transition-colors"
         >
           Cancel
         </button>

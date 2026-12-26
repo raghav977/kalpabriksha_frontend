@@ -10,9 +10,9 @@ interface FormCardProps {
 
 export function FormCard({ children, className = '', error }: FormCardProps) {
   return (
-    <div className={`bg-white rounded-xl border border-neutral-200 ${className}`}>
+    <div className={`bg-white rounded-xl border border-neutral-200 shadow-xs ${className}`}>
       {error && (
-        <div className="m-6 mb-0 p-4 bg-neutral-100 border border-neutral-200 rounded-lg text-neutral-900 text-sm">
+        <div className="m-6 mb-0 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
           {error}
         </div>
       )}
