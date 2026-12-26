@@ -6,6 +6,7 @@ import { Mail, Phone, Linkedin, Facebook, Twitter, Send, X } from 'lucide-react'
 import { useTeamMembers } from '@/hooks/api';
 import { useContactTeamMember } from '@/hooks/api/useContact';
 import { TeamMember } from '@/lib/api';
+import { SupportingTeam } from './SupportingTeam';
 
 // Contact Modal Component
 function ContactModal({ 
@@ -301,8 +302,11 @@ function TeamMemberCard({ member }: { member: TeamMember }) {
 export function TeamList() {
   const { data: members, isLoading } = useTeamMembers({ active: true });
 
+  const coreMembers = members?.filter((member) => member.memberType === 'core');
+  const supportingMembers = members?.filter((member) => member.memberType !== 'core') ?? [];
+
   // Group members by department
-  const groupedMembers = members?.reduce((acc, member) => {
+  const groupedMembers = coreMembers?.reduce((acc, member) => {
     const dept = member.department || 'Leadership';
     if (!acc[dept]) {
       acc[dept] = [];
@@ -345,11 +349,13 @@ export function TeamList() {
               </div>
             ))}
           </div>
-        ) : (
+        ) : supportingMembers.length === 0 && (
           <div className="text-center py-20">
             <p className="text-slate-500 text-lg">No team members found.</p>
           </div>
         )}
+
+        <SupportingTeam members={supportingMembers} />
       </div>
     </section>
   );

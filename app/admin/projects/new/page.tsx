@@ -133,8 +133,8 @@ export default function NewProjectPage() {
           <ProjectStatusBuilder
             value={formData.statusPhases}
             onChange={(statusPhases) => setFormData((prev) => ({ ...prev, statusPhases }))}
-            label="Project Study Phase"
-            description="Create custom topics and sub-topics with completion percentages."
+            label="Project Status"
+            description="Add topics and the status of each of their sub-topics."
           />
 
           

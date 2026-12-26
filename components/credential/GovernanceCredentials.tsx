@@ -1,45 +1,14 @@
-import { FileText, Stamp, Briefcase } from "lucide-react"
+"use client"
+import { FileText } from "lucide-react"
+import { usePublicCredentials } from "@/hooks/api"
+import { getMediaUrl } from "@/utils/helper"
 
-const credentials = [
-  {
-    title: "Certificate of Incorporation",
-    issuer: "Office of the Company Registrar, Government of Nepal",
-    details: [
-      "Registration No: 327619/080/081",
-      "Date of Incorporation: 21 January 2024",
-    ],
-    button: {
-      label: "View Certificate",
-      href: "/companyregisteration.pdf",
-    },
-    icon: FileText,
-  },
-  {
-    title: "PAN / VAT Registration",
-    issuer: "Inland Revenue Department",
-    details: ["VAT No: 619851097"],
-    button: {
-      label: "View VAT Certificate",
-      href: "/VAT-KALPABRIKSHYA.pdf",
-    },
-    icon: Stamp,
-  },
-  // {
-  //   title: "Professional Engagement Documentation",
-  //   issuer: "Lead Consultant Appointment",
-  //   details: [
-  //     "Project: Lower Khadam Khola Small Hydropower Project (0.93 MW)",
-  //     "Client: Unity Power Plus Pvt. Ltd.",
-  //   ],
-  //   button: {
-  //     label: "View Engagement Confirmation",
-  //     href: "/docs/engagement-confirmation.pdf",
-  //   },
-  //   icon: Briefcase,
-  // },
-]
+// Uploaded files live on the backend; other paths are files in /public
+const getDocumentUrl = (url: string) => (url.startsWith("/uploads/") ? getMediaUrl(url) : url)
 
 export function GovernanceCredentials() {
+  const { data: credentials = [], isLoading, isError } = usePublicCredentials()
+
   return (
     <section className="bg-slate-50 py-20">
       <div className="mx-auto max-w-6xl px-6">
@@ -56,31 +25,39 @@ export function GovernanceCredentials() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 ">
-          {credentials.map((item) => {
-            const Icon = item.icon
-            return (
-              <div key={item.title} className="group flex flex-col rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
+          {isLoading &&
+            [0, 1].map((index) => (
+              <div key={index} className="h-64 animate-pulse rounded-2xl border border-slate-200 bg-slate-100" />
+            ))}
+          {isError && (
+            <p className="text-center text-slate-500 md:col-span-2">
+              Credentials could not be loaded. Please try again later.
+            </p>
+          )}
+          {credentials.map((item) => (
+              <div key={item.id} className="group flex flex-col rounded-2xl border border-slate-200 bg-white/90 p-6 shadow-sm">
                 <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-yellow-100 text-yellow-600">
-                  <Icon className="h-6 w-6" />
+                  <FileText className="h-6 w-6" />
                 </div>
                 <h3 className="text-xl font-semibold text-slate-900">{item.title}</h3>
                 <p className="mt-2 text-sm font-medium text-slate-500">Issued by: {item.issuer}</p>
                 <ul className="mt-4 space-y-2 text-sm text-slate-600">
-                  {item.details.map((detail) => (
-                    <li key={detail}>{detail}</li>
+                  {item.details.map((detail, index) => (
+                    <li key={index}>{detail}</li>
                   ))}
                 </ul>
+                {item.documentUrl && (
                 <a
-                  href={item.button.href}
+                  href={getDocumentUrl(item.documentUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-6 inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
                 >
-                  {item.button.label}
+                  {item.buttonLabel}
                 </a>
+                )}
               </div>
-            )
-          })}
+          ))}
         </div>
 
         <div className="mt-10 rounded-2xl border border-slate-200 bg-white/70 p-6 text-sm text-slate-600">

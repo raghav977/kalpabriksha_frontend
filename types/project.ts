@@ -1,7 +1,6 @@
 export interface ProjectStatusItem {
 	id?: string;
 	label: string;
-	status: number;
 	statusText?: string;
 }
 

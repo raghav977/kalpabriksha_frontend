@@ -35,7 +35,9 @@ api.interceptors.response.use(
       if (typeof window !== 'undefined') {
         localStorage.removeItem('kes_admin_token');
         // Don't redirect on public pages
-        if (window.location.pathname.startsWith('/admin')) {
+        const { pathname } = window.location;
+        // On the login page a reload would wipe the error message
+        if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
           window.location.href = '/admin/login';
         }
       }

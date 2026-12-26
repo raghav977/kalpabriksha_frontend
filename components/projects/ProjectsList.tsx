@@ -4,7 +4,7 @@ import { MapPin, Users, Zap, CheckCircle, Clock } from "lucide-react"
 import { useProjects } from "@/hooks/api"
 import { Project } from "@/lib/api"
 import Link from "next/link"
-import { getMediaUrl, normalizeStatusPhases, calculateOverallPhaseProgress } from "@/utils/helper"
+import { getMediaUrl } from "@/utils/helper"
 import { Pagination } from '@/components/admin'
 
 export function ProjectsList() {
@@ -54,9 +54,6 @@ export function ProjectsList() {
             ))
           ) : (
             projects.map((project: Project) => {
-              const studyProgress = calculateOverallPhaseProgress(
-                normalizeStatusPhases(project.statusPhases)
-              );
               return (
               <Link 
                 key={project.id}
@@ -115,18 +112,6 @@ export function ProjectsList() {
                     <p className="text-slate-600 text-sm line-clamp-3">
                       {project.description}
                     </p>
-                  )}
-
-                  {studyProgress > 0 && (
-                    <div className="mt-5">
-                      <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1">
-                        <span className="uppercase tracking-wide text-slate-500">Study Phase</span>
-                        <span className="text-slate-900">{studyProgress}%</span>
-                      </div>
-                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div className="h-full bg-yellow-400" style={{ width: `${studyProgress}%` }} />
-                      </div>
-                    </div>
                   )}
 
                   {/* Scope */}

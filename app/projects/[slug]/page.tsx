@@ -7,7 +7,7 @@ import { useProjectBySlug } from '@/hooks/api';
 import { Layout } from '@/components/layout/Layout';
 import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
 import { MapPin, Calendar, Building2, CheckCircle, ArrowLeft, ExternalLink, Zap } from 'lucide-react';
-import { getMediaUrl, normalizeStatusPhases, calculatePhaseProgress, calculateOverallPhaseProgress } from '@/utils/helper';
+import { getMediaUrl, normalizeStatusPhases } from '@/utils/helper';
 
 export default function ProjectDetailPage() {
 
@@ -83,7 +83,6 @@ const images = Array.isArray(project.ProjectImages)
 
   const salientUrl = getMediaUrl(project.salientFeature);
   const statusPhases = normalizeStatusPhases(project.statusPhases);
-  const overallPhaseProgress = calculateOverallPhaseProgress(statusPhases);
 
 
   return (
@@ -192,40 +191,25 @@ const images = Array.isArray(project.ProjectImages)
                   </div>
                 )}
 
-                {/* Project Study Phases */}
+                {/* Project Status */}
                 {statusPhases.length > 0 && (
                   <div className="mt-12">
                     <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                       <div>
-                        <h3 className="text-xl font-bold text-slate-900">Project Study Phase</h3>
-                        <p className="text-sm text-slate-500">Custom progress tracker shared by the client.</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs uppercase text-slate-500 tracking-wide">Overall Progress</p>
-                        <p className="text-2xl font-semibold text-slate-900">{overallPhaseProgress}%</p>
-                        <div className="w-40 h-2 bg-slate-100 rounded-full overflow-hidden mt-1">
-                          <div className="h-full bg-slate-900" style={{ width: `${overallPhaseProgress}%` }} />
-                        </div>
+                        <h3 className="text-xl font-bold text-slate-900">Project Status</h3>
+                        <p className="text-sm text-slate-500">Status updates shared by the client.</p>
                       </div>
                     </div>
 
                     <div className="space-y-5">
                       {statusPhases.map((phase, index) => {
                         const items = Array.isArray(phase.items) ? phase.items : [];
-                        const phaseProgress = calculatePhaseProgress(items);
                         return (
                           <div key={phase.id || index} className="rounded-2xl border border-slate-200 overflow-hidden bg-white">
                             <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 bg-slate-50">
                               <div>
                                 <p className="text-sm font-semibold text-slate-900">{phase.title || `Topic ${index + 1}`}</p>
                                 <p className="text-xs text-slate-500">Particulars &amp; status updates shared by client</p>
-                              </div>
-                              <div className="text-right">
-                                <p className="text-xs uppercase text-slate-500 tracking-wide">Progress</p>
-                                <p className="text-xl font-semibold text-slate-900">{phaseProgress}%</p>
-                                <div className="w-32 h-2 bg-white rounded-full overflow-hidden mt-1">
-                                  <div className="h-full bg-yellow-400" style={{ width: `${phaseProgress}%` }} />
-                                </div>
                               </div>
                             </div>
 
@@ -245,12 +229,6 @@ const images = Array.isArray(project.ProjectImages)
                                     </div>
                                     <div className="text-right">
                                       <p className="text-sm font-medium text-slate-900">{item.statusText || '—'}</p>
-                                      <div className="flex items-center gap-2 justify-end mt-1">
-                                        <span className="text-xs font-semibold text-slate-500">{item.status ?? 0}%</span>
-                                        <div className="w-24 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                                          <div className="h-full bg-slate-900" style={{ width: `${item.status ?? 0}%` }} />
-                                        </div>
-                                      </div>
                                     </div>
                                   </div>
                                 ))}

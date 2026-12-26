@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/api';
 // Sidebar navigation items
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: '◈' },
+  { href: '/admin/homepage', label: 'Homepage', icon: '⌂' },
   { href: '/admin/services', label: 'Services', icon: '◎' },
   { href: '/admin/projects', label: 'Projects', icon: '◉' },
   { href: '/admin/blogs', label: 'Blog Posts', icon: '◇' },
@@ -16,6 +17,8 @@ const navItems = [
   { href: '/admin/messages', label: 'Messages', icon: '✉' },
   {href:'/admin/testimonial',label:"Testimonial",icon:'T'},
   {href:"/admin/events",label:"Events",icon:'E'},
+  { href: '/admin/research', label: 'Research', icon: 'R' },
+  { href: '/admin/credentials', label: 'Credentials', icon: '✓' },
   {href:'/admin/careers',label:"Careers",icon:'C'},
   { href: '/admin/settings', label: 'Settings', icon: '⚙' },
 ];
@@ -78,12 +81,12 @@ export default function AdminLayout({
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-neutral-200 z-50 transform transition-transform duration-200 lg:translate-x-0 ${
+        className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-neutral-200 z-50 flex flex-col transform transition-transform duration-200 lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Logo */}
-        <div className="h-16 flex items-center px-6 border-b border-neutral-200">
+        <div className="h-16 shrink-0 flex items-center px-6 border-b border-neutral-200">
           <Link href="/admin" className="flex items-center gap-3">
             <div className="w-8 h-8 bg-black rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-sm">K</span>
@@ -93,7 +96,7 @@ export default function AdminLayout({
         </div>
 
         {/* Navigation */}
-        <nav className="p-4 space-y-1">
+        <nav className="flex-1 min-h-0 overflow-y-auto p-4 space-y-1">
           {navItems.map((item) => {
             const isActive = pathname === item.href || 
               (item.href !== '/admin' && pathname.startsWith(item.href));
@@ -117,7 +120,7 @@ export default function AdminLayout({
         </nav>
 
         {/* Bottom section */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-neutral-200">
+        <div className="shrink-0 p-4 border-t border-neutral-200">
           <div className="flex items-center gap-3 mb-3 px-2">
             <div className="w-8 h-8 bg-neutral-200 rounded-full flex items-center justify-center">
               <span className="text-neutral-600 text-sm font-medium">

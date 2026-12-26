@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react"
 import { useFeaturedProjects } from "@/hooks/api"
-import { normalizeStatusPhases, calculateOverallPhaseProgress, getMediaUrl } from "@/utils/helper"
+import { getMediaUrl } from "@/utils/helper"
 
 export function ProjectsPreviewSection() {
   const { data: featuredProjects = [], isLoading } = useFeaturedProjects(3)
@@ -59,9 +59,6 @@ export function ProjectsPreviewSection() {
             ))
           ) : (
             featuredProjects.map((project) => {
-              const studyProgress = calculateOverallPhaseProgress(
-                normalizeStatusPhases(project.statusPhases)
-              );
               return (
               <Link
                 key={project.id}
@@ -80,11 +77,6 @@ export function ProjectsPreviewSection() {
                 
                 {/* Content */}
                 <div className="absolute inset-0 p-6 flex flex-col justify-end">
-                  {studyProgress > 0 && (
-                    <div className="absolute top-4 left-1/2 -translate-x-1/2 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold text-white">
-                      Study Phase {studyProgress}%
-                    </div>
-                  )}
                   {/* Status Badge */}
                   <span className="absolute top-4 left-4 px-3 py-1 bg-yellow-400 text-slate-900 text-xs font-semibold rounded-full capitalize">
                     {project.status}

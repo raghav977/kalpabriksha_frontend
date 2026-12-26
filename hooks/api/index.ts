@@ -8,3 +8,5 @@ export * from './useContact';
 export * from './useAuth';
 export * from './useUpload';
 export * from './useEvents';
+export * from './useResearch';
+export * from './useCredentials';

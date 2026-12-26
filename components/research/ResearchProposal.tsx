@@ -1,6 +1,7 @@
 "use client"
 import { FileText, Send } from "lucide-react"
-import Link from "next/link"
+import { useState } from "react"
+import { ProposalFormModal } from "./ProposalFormModal"
 
 const proposalStructure = [
   "Cover Page",
@@ -21,6 +22,8 @@ const proposalStructure = [
 ]
 
 export function ResearchProposal() {
+  const [isFormOpen, setIsFormOpen] = useState(false)
+
   return (
     <section className="py-20 px-6 bg-slate-50">
       <div className="max-w-6xl mx-auto">
@@ -38,13 +41,14 @@ export function ResearchProposal() {
               format to ensure your proposal receives proper evaluation.
             </p>
 
-            <Link
-              href="/contact?type=partner"
+            <button
+              type="button"
+              onClick={() => setIsFormOpen(true)}
               className="inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold px-8 py-4 rounded-lg transition-all duration-300 hover:-translate-y-0.5 shadow-lg"
             >
               <Send className="w-5 h-5" />
-              Partner With Us
-            </Link>
+              Submit Proposal
+            </button>
           </div>
 
           {/* Right - Structure List */}
@@ -72,6 +76,8 @@ export function ResearchProposal() {
           </div>
         </div>
       </div>
+
+      {isFormOpen && <ProposalFormModal onClose={() => setIsFormOpen(false)} />}
     </section>
   )
 }

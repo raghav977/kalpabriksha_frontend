@@ -5,6 +5,7 @@ import {
   ResearchPhilosophy,
   ResearchSupportProgram,
   ResearchFocusAreas,
+  ResearchList,
   ResearchProposal,
   ResearchConferenceSupport,
 } from "@/components/research"
@@ -18,6 +19,7 @@ export default function ResearchPage() {
         <ResearchPhilosophy />
         <ResearchSupportProgram />
         <ResearchFocusAreas />
+        <ResearchList />
         <ResearchProposal />
         <ResearchConferenceSupport />
       </main>

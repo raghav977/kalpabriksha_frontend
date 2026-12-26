@@ -7,8 +7,8 @@ import Link from "next/link"
 export function OurTeamSection() {
   const { data: teamMembers, isLoading } = useTeamMembers({ active: true })
 
-  // Show first 3 team members
-  const displayMembers = teamMembers?.slice(0, 3) || []
+  // Show first 3 team members (not interns, volunteers or assistants)
+  const displayMembers = teamMembers?.filter((member) => member.memberType === 'core').slice(0, 3) || []
 
   return (
     <section className="py-20 bg-white">
@@ -97,7 +97,7 @@ export function OurTeamSection() {
         
         <div className="flex justify-center mt-8">
           <Link 
-            href="/about" 
+            href="/team" 
             className="inline-flex items-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-semibold px-8 py-4 rounded-lg transition-colors"
           >
             View All Team Members

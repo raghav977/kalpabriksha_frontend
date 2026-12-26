@@ -203,8 +203,8 @@ export default function EditProjectPage({ params }: { params: Promise<{ id: stri
           <ProjectStatusBuilder
             value={formData.statusPhases}
             onChange={(statusPhases) => setFormData((prev) => ({ ...prev, statusPhases }))}
-            label="Project Study Phase"
-            description="Track each topic and its sub-topics with completion percentages."
+            label="Project Status"
+            description="Add topics and the status of each of their sub-topics."
           />
 
 

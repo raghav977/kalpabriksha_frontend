@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useTeamMembers } from '@/hooks/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { teamApi, TeamMember } from '@/lib/api';
+import { memberTypeLabels } from '@/components/admin/TeamMemberForm';
 import { useState } from 'react';
 import {
   PageHeader,
@@ -66,11 +67,18 @@ export default function TeamPage() {
       ),
     },
     {
+      key: 'memberType',
+      header: 'Type',
+      render: (member: TeamMember) => (
+        <span className="text-sm text-neutral-600">{memberTypeLabels[member.memberType]}</span>
+      ),
+    },
+    {
       key: 'position',
-      header: 'Position',
+      header: 'Position / Duration',
       render: (member: TeamMember) => (
         <div>
-          <p className="text-neutral-900">{member.position}</p>
+          <p className="text-neutral-900">{(member.memberType === 'core' ? member.position : member.duration) || '-'}</p>
           {member.department && (
             <p className="text-sm text-neutral-500">{member.department}</p>
           )}
@@ -93,7 +101,7 @@ export default function TeamPage() {
     <div>
       <PageHeader
         title="Team Members"
-        description="Manage your organization's team members"
+        description="Manage team members, interns, volunteers and assistants"
         action={
           <Link
             href="/admin/team/new"

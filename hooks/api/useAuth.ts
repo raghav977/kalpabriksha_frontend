@@ -1,8 +1,13 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { authApi, setAuthToken, clearAuthToken } from '@/lib/api';
+import { useCallback } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { authApi, setAuthToken, clearAuthToken, getAuthToken } from '@/lib/api';
+
+// Query Keys
+export const authKeys = {
+  me: ['auth', 'me'] as const,
+};
 
 // Auth state interface
 export interface AuthState {
@@ -34,63 +39,37 @@ export interface RegisterData {
  * Hook to manage authentication state
  */
 export function useAuth() {
-  const [authState, setAuthState] = useState<AuthState>({
-    isAuthenticated: false,
-    user: null,
-    isLoading: true,
-  });
-  
   const queryClient = useQueryClient();
-  
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      const token = localStorage.getItem('kes_admin_token');
-      
-      if (!token) {
-        setAuthState({
-          isAuthenticated: false,
-          user: null,
-          isLoading: false,
-        });
-        return;
-      }
-      
+  // Kept in the query cache so the admin layout and the login page share it
+  const { data: user = null, isPending } = useQuery({
+    queryKey: authKeys.me,
+    queryFn: async (): Promise<AuthState['user']> => {
+      if (!getAuthToken()) return null;
       try {
-        setAuthToken(token);
-        const data = await authApi.me();
-        
-        setAuthState({
-          isAuthenticated: true,
-          user: data.user,
-          isLoading: false,
-        });
-      } catch (error) {
+        return (await authApi.me()).user;
+      } catch {
         // Token invalid or expired
         clearAuthToken();
-        localStorage.removeItem('kes_admin_token');
-        setAuthState({
-          isAuthenticated: false,
-          user: null,
-          isLoading: false,
-        });
+        return null;
       }
-    };
-    
-    checkAuth();
-  }, []);
-  
+    },
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+
+  const authState: AuthState = {
+    isAuthenticated: !!user,
+    user,
+    isLoading: isPending,
+  };
+
   // Login mutation
   const loginMutation = useMutation({
     mutationFn: (credentials: LoginCredentials) => authApi.login(credentials),
     onSuccess: (data) => {
-      localStorage.setItem('kes_admin_token', data.token);
       setAuthToken(data.token);
-      setAuthState({
-        isAuthenticated: true,
-        user: data.user,
-        isLoading: false,
-      });
+      queryClient.setQueryData(authKeys.me, data.user);
     },
   });
   
@@ -98,36 +77,24 @@ export function useAuth() {
   const registerMutation = useMutation({
     mutationFn: (data: RegisterData) => authApi.register(data),
     onSuccess: (data) => {
-      localStorage.setItem('kes_admin_token', data.token);
       setAuthToken(data.token);
-      setAuthState({
-        isAuthenticated: true,
-        user: data.user,
-        isLoading: false,
-      });
+      queryClient.setQueryData(authKeys.me, data.user);
     },
   });
   
   // Logout function
   const logout = useCallback(() => {
     clearAuthToken();
-    localStorage.removeItem('kes_admin_token');
-    queryClient.clear(); // Clear all cached queries
-    setAuthState({
-      isAuthenticated: false,
-      user: null,
-      isLoading: false,
-    });
+    queryClient.setQueryData(authKeys.me, null);
+    // Clear all other cached queries
+    queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== authKeys.me[0] });
   }, [queryClient]);
   
   // Update profile mutation
   const updateProfileMutation = useMutation({
     mutationFn: (data: Partial<RegisterData>) => authApi.updateProfile(data),
     onSuccess: (data) => {
-      setAuthState(prev => ({
-        ...prev,
-        user: data.user,
-      }));
+      queryClient.setQueryData(authKeys.me, data.user);
     },
   });
   

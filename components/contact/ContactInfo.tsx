@@ -98,8 +98,10 @@ function ContactFormContent() {
           email: formData.email,
           phone: formData.phone || undefined,
           subject: `${formType === "partner" ? "Partnership" : "Consultation"}: ${formData.subject}`,
-          message: formData.message,
-          type: formType === "partner" ? "partnership" : "consultation"
+          message: formType === "partner" && formData.organization
+            ? `Organization: ${formData.organization}\n\n${formData.message}`
+            : formData.message,
+          type: formType === "partner" ? "partner" : "consult"
         })
       });
       

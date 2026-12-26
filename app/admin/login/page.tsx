@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/api';
 
@@ -9,8 +10,15 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const { login, isLoggingIn, loginError } = useAuth();
+  const { login, isLoggingIn, isAuthenticated } = useAuth();
   const router = useRouter();
+
+  // Covers both a fresh login and opening this page while already logged in
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.replace('/admin');
+    }
+  }, [isAuthenticated, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,11 +33,9 @@ export default function AdminLoginPage() {
       { email, password },
       
       {
-        onSuccess: () => {
-          router.push('/admin');
-        },
         onError: (err: Error) => {
-          setError(err.message || 'Invalid credentials');
+          const message = isAxiosError(err) ? err.response?.data?.error : undefined;
+          setError(message || 'Could not sign in. Please try again.');
         },
       }
     );
@@ -68,9 +74,9 @@ export default function AdminLoginPage() {
             <p className="text-neutral-500 mt-1">Sign in to your account</p>
           </div>
 
-          {(error || loginError) && (
+          {error && (
             <div className="mb-6 p-4 bg-neutral-100 border border-neutral-200 rounded-lg text-neutral-900 text-sm">
-              {error || (loginError instanceof Error ? loginError.message : 'Login failed')}
+              {error}
             </div>
           )}
 

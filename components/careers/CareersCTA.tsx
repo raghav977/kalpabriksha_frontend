@@ -18,7 +18,7 @@ interface positionData {
 const fallbackContact = {
   address: "Putalisadak, Kathmandu, Nepal",
   phones: ["+977-9851328965", "+977-9851444045"] as string[],
-  email: "nexus@connectkes.com"
+  email: "careers@connectkes.com"
 };
 
 export default function CareersCTA() {
@@ -80,7 +80,7 @@ export default function CareersCTA() {
     return {
       address: configMap['contact_address'] || fallbackContact.address,
       phones,
-      email: configMap['contact_email'] || fallbackContact.email
+      email: configMap['contact_career_email'] || fallbackContact.email
     };
   }, [configData]);
 
@@ -89,7 +89,14 @@ export default function CareersCTA() {
     setIsSubmitting(true);
     
     const formData = new FormData(e.currentTarget);
-    console.log("this is event", e.currentTarget)
+
+    // validations:
+    // if (!formData.get('name') || !formData.get('email') || !formData.get('position')) {
+    //   alert('Please fill in all required fields.');
+    //   setIsSubmitting(false);
+    //   return;
+    // }
+
     
     // Get position title from selected position ID
     const selectedPos = positionData.find(p => p.id === selectedPosition);
@@ -235,6 +242,7 @@ export default function CareersCTA() {
                     type="tel"
                     name="phone"
                     placeholder="+977-XXXXXXXXXX"
+                    required
                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition-all"
                   />
                 </div>
@@ -270,6 +278,7 @@ export default function CareersCTA() {
                   </label>
                   <textarea
                     name="message"
+                    required
                     rows={4}
                     placeholder="Tell us about yourself and why you want to join..."
                     className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent outline-none transition-all resize-none"

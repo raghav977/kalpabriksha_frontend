@@ -32,6 +32,7 @@ export default function AdminSettingsPage() {
   const [activeCategory, setActiveCategory] = useState('general');
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editValue, setEditValue] = useState<string>('');
+  const [saveError, setSaveError] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [deleteKey, setDeleteKey] = useState<string | null>(null);
   const [newConfig, setNewConfig] = useState({
@@ -46,10 +47,23 @@ export default function AdminSettingsPage() {
   const filteredConfigs = configs.filter(c => c.category === activeCategory);
 
   const handleSave = async (config: SiteConfig) => {
+    setSaveError('');
+
+    // The API serializes JSON values itself, so send the parsed value
+    let value: unknown = editValue;
+    if (config.type === 'json') {
+      try {
+        value = JSON.parse(editValue);
+      } catch {
+        setSaveError('This is not valid JSON. Check quotes, commas and brackets.');
+        return;
+      }
+    }
+
     try {
       await upsertMutation.mutateAsync({
         key: config.key,
-        value: editValue,
+        value,
         type: config.type,
         category: config.category,
         description: config.description,
@@ -58,6 +72,7 @@ export default function AdminSettingsPage() {
       setEditValue('');
     } catch (err) {
       console.error('Failed to save:', err);
+      setSaveError('Failed to save. Please try again.');
     }
   };
 
@@ -101,6 +116,7 @@ export default function AdminSettingsPage() {
   const startEditing = (config: SiteConfig) => {
     setEditingKey(config.key);
     setEditValue(config.value);
+    setSaveError('');
   };
 
   if (isLoading) return <PageLoading />;
@@ -222,6 +238,7 @@ export default function AdminSettingsPage() {
                         >
                           <X className="w-4 h-4" />
                         </button>
+                        {saveError && <p role="alert" className="text-xs text-red-600">{saveError}</p>}
                       </div>
                     ) : (
                       <span className="text-sm text-neutral-700 truncate max-w-xs block">

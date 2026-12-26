@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { contactApi, ContactSubmission } from '@/lib/api';
 import {
@@ -13,7 +13,7 @@ import {
   ConfirmModal,
   Pagination,
 } from '@/components/admin';
-import { Mail, Phone, Eye, Trash2, MessageSquare, Users, Briefcase, HelpCircle, X } from 'lucide-react';
+import { Mail, Phone, Eye, Trash2, MessageSquare, Users, Briefcase, HelpCircle, X, FileText } from 'lucide-react';
 
 // Type labels and colors
 const typeLabels: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
@@ -21,6 +21,7 @@ const typeLabels: Record<string, { label: string; color: string; icon: React.Rea
   consult: { label: 'Consultation', color: 'bg-blue-100 text-blue-700', icon: <MessageSquare className="w-3 h-3" /> },
   general: { label: 'General', color: 'bg-gray-100 text-gray-700', icon: <HelpCircle className="w-3 h-3" /> },
   career: { label: 'Career', color: 'bg-green-100 text-green-700', icon: <Users className="w-3 h-3" /> },
+  research: { label: 'Research Proposal', color: 'bg-indigo-100 text-indigo-700', icon: <FileText className="w-3 h-3" /> },
   team: { label: 'Team Contact', color: 'bg-yellow-100 text-yellow-700', icon: <Users className="w-3 h-3" /> },
 };
 
@@ -43,6 +44,14 @@ export default function AdminMessagesPage() {
       limit,
     }),
   });
+
+  // Step back when the current page no longer exists (e.g. its last message was deleted)
+  const totalPages = data?.pagination.pages;
+  useEffect(() => {
+    if (totalPages !== undefined && page > Math.max(1, totalPages)) {
+      setPage(Math.max(1, totalPages));
+    }
+  }, [page, totalPages]);
 
   // Delete mutation
   const deleteMutation = useMutation({
@@ -81,7 +90,10 @@ export default function AdminMessagesPage() {
       <div className="mb-6 flex flex-wrap gap-4">
         <select
           value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value)}
+          onChange={(e) => {
+            setSelectedStatus(e.target.value);
+            setPage(1);
+          }}
           className="px-4 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
         >
           <option value="">All Status</option>
@@ -93,7 +105,10 @@ export default function AdminMessagesPage() {
 
         <select
           value={selectedType}
-          onChange={(e) => setSelectedType(e.target.value)}
+          onChange={(e) => {
+            setSelectedType(e.target.value);
+            setPage(1);
+          }}
           className="px-4 py-2 border border-neutral-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
         >
           <option value="">All Types</option>
@@ -101,6 +116,7 @@ export default function AdminMessagesPage() {
           <option value="consult">Consultation</option>
           <option value="general">General</option>
           <option value="career">Career</option>
+          <option value="research">Research Proposal</option>
           <option value="team">Team Contact</option>
         </select>
       </div>

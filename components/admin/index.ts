@@ -9,3 +9,6 @@ export { FileUpload } from './FileUpload';
 export { ProjectStatusBuilder, createBlankStatusPhase } from './ProjectStatusBuilder';
 export { Pagination } from './Pagination';
 export { RichTextEditor } from './RichTextEditor';
+export { ResearchForm } from './ResearchForm';
+export { CredentialForm } from './CredentialForm';
+export { TeamMemberForm } from './TeamMemberForm';

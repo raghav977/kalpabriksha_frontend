@@ -1,48 +1,40 @@
+"use client"
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
-
-// Static company short name
-const COMPANY_SHORT_NAME = "KES";
+import { usePublicSiteConfig } from "@/hooks/api"
+import { defaultHomeHighlights, HOME_HIGHLIGHTS_KEY, type HomeHighlights } from "@/config/homeHighlights"
 
 export function WhyChooseUsSection() {
+  const { configs, isLoading } = usePublicSiteConfig()
+  const content: HomeHighlights = { ...defaultHomeHighlights, ...configs?.[HOME_HIGHLIGHTS_KEY] }
+
   return (
     <section className="py-20 lg:py-28 bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+      {/* Hidden until loaded so outdated default values never flash */}
+      <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 transition-opacity duration-300 ${isLoading ? "opacity-0" : "opacity-100"}`}>
         {/* Section Header */}
         <div className="mb-12">
           <span className="text-yellow-500 font-semibold uppercase tracking-wider text-sm mb-3 block">
-            NAVIGATING THE FUTURE
+            {content.eyebrow}
           </span>
           <div className="grid lg:grid-cols-2 gap-8 items-start">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight">
-              {COMPANY_SHORT_NAME} Is The Leader In Engineering Consultancy
+              {content.title}
             </h2>
             <p className="text-slate-600 text-lg leading-relaxed">
-              With Nepal as our headquarters, we combine local expertise with international best practices 
-              to deliver world-class engineering solutions. Our commitment to research, innovation, and 
-              sustainable development sets us apart.
+              {content.description}
             </p>
           </div>
         </div>
 
         {/* Stats Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          <div className="bg-white p-6 rounded-xl shadow-sm text-center">
-            <p className="text-4xl lg:text-5xl font-bold text-yellow-500 mb-2">4+</p>
-            <p className="text-slate-600 text-sm">Active Projects</p>
-          </div>
-          <div className="bg-white p-6 rounded-xl shadow-sm text-center">
-            <p className="text-4xl lg:text-5xl font-bold text-yellow-500 mb-2">3.7</p>
-            <p className="text-slate-600 text-sm">MW Under Development</p>
-          </div>
-          <div className="bg-white p-6 rounded-xl shadow-sm text-center">
-            <p className="text-4xl lg:text-5xl font-bold text-yellow-500 mb-2">5+</p>
-            <p className="text-slate-600 text-sm">Expert Engineers</p>
-          </div>
-          <div className="bg-white p-6 rounded-xl shadow-sm text-center">
-            <p className="text-4xl lg:text-5xl font-bold text-yellow-500 mb-2">100%</p>
-            <p className="text-slate-600 text-sm">Client Satisfaction</p>
-          </div>
+          {content.stats.map((stat, index) => (
+            <div key={index} className="bg-white p-6 rounded-xl shadow-sm text-center">
+              <p className="text-4xl lg:text-5xl font-bold text-yellow-500 mb-2">{stat.value}</p>
+              <p className="text-slate-600 text-sm">{stat.label}</p>
+            </div>
+          ))}
         </div>
 
         {/* Bottom CTA */}

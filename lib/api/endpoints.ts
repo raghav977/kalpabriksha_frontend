@@ -78,8 +78,12 @@ export interface Blog {
   updatedAt: string;
 }
 
+export type MemberType = 'core' | 'intern' | 'volunteer' | 'assistant';
+
 export interface TeamMember {
   id: number;
+  memberType: MemberType;
+  duration?: string | null;
   name: string;
   position: string;
   department?: string;
@@ -101,13 +105,35 @@ export interface ContactSubmission {
   phone?: string;
   subject: string;
   message: string;
-  type: 'partner' | 'consult' | 'general' | 'career' | 'team';
+  type: 'partner' | 'consult' | 'general' | 'career' | 'team' | 'research';
   status: 'new' | 'read' | 'replied' | 'archived';
   notes?: string;
   teamMemberId?: number;
   teamMemberName?: string;
   createdAt: string;
   url:string;
+}
+
+export interface Research {
+  id: number;
+  title: string;
+  summary: string;
+  image?: string | null;
+  imageDisplay: 'thumbnail' | 'full';
+  link?: string | null;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface Credential {
+  id: number;
+  title: string;
+  issuer: string;
+  details: string[];
+  documentUrl?: string | null;
+  buttonLabel: string;
+  isActive: boolean;
+  sortOrder: number;
 }
 
 export interface SiteConfig {
@@ -428,7 +454,9 @@ export const contactApi = {
   // Get all contact submissions (admin)
   getAll: async (params?: { status?: string; type?: string; page?: number; limit?: number }) => {
     const { data } = await api.get('/contact', { params });
-    return { submissions: data.submissions as ContactSubmission[], pagination: data.pagination };
+    // Backend returns `totalPages`; the Pagination component expects `pages`
+    const pagination = { ...data.pagination, pages: data.pagination.totalPages };
+    return { submissions: data.submissions as ContactSubmission[], pagination };
   },
 
   // Get single submission by ID (admin)
@@ -444,8 +472,9 @@ export const contactApi = {
     phone?: string;
     subject: string;
     message: string;
-    type?: 'partner' | 'consult' | 'general' | 'career' | 'team';
+    type?: 'partner' | 'consult' | 'general' | 'career' | 'team' | 'research';
     teamMemberId?: number;
+    cvUrl?: string;
   }) => {
     const { data } = await api.post('/contact', formData);
     return data;
@@ -459,8 +488,9 @@ export const contactApi = {
     company?: string;
     subject: string;
     message: string;
-    type?: 'partner' | 'consult' | 'general' | 'career' | 'team';
+    type?: 'partner' | 'consult' | 'general' | 'career' | 'team' | 'research';
     teamMemberId?: number;
+    cvUrl?: string;
   }) => {
     const { data } = await api.post('/contact', formData);
     return data;
@@ -480,13 +510,13 @@ export const contactApi = {
 
   // Update submission status (admin)
   updateStatus: async (id: number, status: 'new' | 'read' | 'replied' | 'archived') => {
-    const { data } = await api.put(`/contact/${id}/status`, { status });
+    const { data } = await api.patch(`/contact/${id}`, { status });
     return data;
   },
 
   // Mark as read (admin)
   markAsRead: async (id: number) => {
-    const { data } = await api.put(`/contact/${id}/read`);
+    const { data } = await api.patch(`/contact/${id}`, { status: 'read' });
     return data;
   },
 
@@ -563,6 +593,15 @@ export const uploadApi = {
       
     });
     console.log("This is cv upload data",data);
+    return data;
+  },
+
+  // Upload a research proposal (public)
+  uploadProposal: async (formData: FormData) => {
+    const { data } = await api.post('/upload/upload-cv?type=proposal', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+    });
     return data;
   },
 
@@ -791,3 +830,72 @@ export const eventsApi = {
   },
 }
 
+// ============ RESEARCH API ============
+export const researchApi = {
+  // Active items (public)
+  getPublic: async () => {
+    const { data } = await api.get('/research/public');
+    return data.research as Research[];
+  },
+
+  // All items (admin)
+  getAll: async () => {
+    const { data } = await api.get('/research');
+    return data.research as Research[];
+  },
+
+  getById: async (id: number) => {
+    const { data } = await api.get(`/research/${id}`);
+    return data.research as Research;
+  },
+
+  create: async (payload: Partial<Research>) => {
+    const { data } = await api.post('/research', payload);
+    return data.research as Research;
+  },
+
+  update: async (id: number, payload: Partial<Research>) => {
+    const { data } = await api.put(`/research/${id}`, payload);
+    return data.research as Research;
+  },
+
+  delete: async (id: number) => {
+    const { data } = await api.delete(`/research/${id}`);
+    return data;
+  },
+};
+
+// ============ CREDENTIAL API ============
+export const credentialsApi = {
+  // Active items (public)
+  getPublic: async () => {
+    const { data } = await api.get('/credentials/public');
+    return data.credentials as Credential[];
+  },
+
+  // All items (admin)
+  getAll: async () => {
+    const { data } = await api.get('/credentials');
+    return data.credentials as Credential[];
+  },
+
+  getById: async (id: number) => {
+    const { data } = await api.get(`/credentials/${id}`);
+    return data.credential as Credential;
+  },
+
+  create: async (payload: Partial<Credential>) => {
+    const { data } = await api.post('/credentials', payload);
+    return data.credential as Credential;
+  },
+
+  update: async (id: number, payload: Partial<Credential>) => {
+    const { data } = await api.put(`/credentials/${id}`, payload);
+    return data.credential as Credential;
+  },
+
+  delete: async (id: number) => {
+    const { data } = await api.delete(`/credentials/${id}`);
+    return data;
+  },
+};

@@ -41,26 +41,6 @@ export function getFileNameFromPath(path?: string | null): string {
 	return path.split('/').pop() || '';
 }
 
-const clampPercentage = (value: number) => {
-	if (Number.isNaN(value)) return 0;
-	return Math.min(100, Math.max(0, Math.round(value)));
-};
-
-const coerceStatus = (value?: number) => clampPercentage(typeof value === 'number' ? value : Number(value ?? 0));
-
-export function calculatePhaseProgress(items: Array<{ status?: number }> = []): number {
-	if (!items.length) return 0;
-	const total = items.reduce((sum, item) => sum + coerceStatus(item.status), 0);
-	return clampPercentage(total / items.length);
-}
-
-export function calculateOverallPhaseProgress(phases: ProjectStatusPhase[] = []): number {
-	if (!phases.length) return 0;
-	const totals = phases.map((phase) => calculatePhaseProgress(phase.items));
-	const sum = totals.reduce((acc, value) => acc + value, 0);
-	return clampPercentage(sum / phases.length);
-}
-
 export function normalizeStatusPhases(raw?: unknown): ProjectStatusPhase[] {
 	if (!raw) return [];
 	if (Array.isArray(raw)) return raw as ProjectStatusPhase[];
@@ -86,7 +66,6 @@ export function sanitizeStatusPhases(phases: ProjectStatusPhase[] = []): Project
 					...item,
 					label: item.label?.trim() || '',
 					statusText: item.statusText?.trim() || '',
-					status: coerceStatus(item.status),
 				}))
 				.filter((item) => item.label),
 		}))
