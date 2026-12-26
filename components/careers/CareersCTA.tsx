@@ -18,7 +18,7 @@ interface positionData {
 const fallbackContact = {
   address: "Putalisadak, Kathmandu, Nepal",
   phones: ["+977-9851328965", "+977-9851444045"] as string[],
-  email: "careers@connectkes.com"
+  email: "career@connectkes.com"
 };
 
 export default function CareersCTA() {
